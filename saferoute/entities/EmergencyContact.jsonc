@@ -1,0 +1,35 @@
+{
+  "name": "EmergencyContact",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "relationship": {
+      "type": "string",
+      "enum": [
+        "spouse",
+        "parent",
+        "sibling",
+        "friend",
+        "doctor",
+        "other"
+      ]
+    },
+    "is_priority": {
+      "type": "boolean",
+      "default": false
+    },
+    "avatar_color": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "phone",
+    "relationship"
+  ]
+}

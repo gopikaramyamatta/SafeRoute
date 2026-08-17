@@ -1,0 +1,203 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light mode kept for the toggle, but the app now defaults to dark */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 199 89% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 271 81% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 199 89% 55%;
+    --radius: 0.9rem;
+
+    --chart-1: 199 89% 55%;
+    --chart-2: 271 81% 60%;
+    --chart-3: 142 71% 45%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 0 84% 60%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 199 89% 55%;
+  }
+
+  /* Deep navy/black dark theme with glowing cyan + violet accents */
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+    --card: 224 55% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 60% 6%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 199 95% 58%;
+    --primary-foreground: 224 71% 4%;
+    --secondary: 224 40% 12%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 224 40% 12%;
+    --muted-foreground: 217 20% 65%;
+    --accent: 271 91% 65%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 224 35% 16%;
+    --input: 224 35% 16%;
+    --ring: 199 95% 58%;
+
+    --glow-primary: 199 95% 58%;
+    --glow-accent: 271 91% 65%;
+
+    --sidebar-background: 226 65% 5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-accent: 224 40% 12%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 224 35% 16%;
+    --sidebar-ring: 199 95% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, hsl(199 95% 30% / 0.25), transparent),
+      radial-gradient(ellipse 60% 50% at 100% 0%, hsl(271 91% 35% / 0.2), transparent),
+      radial-gradient(ellipse 60% 40% at 50% 100%, hsl(199 95% 25% / 0.12), transparent);
+    /* NOTE: no `background-attachment: fixed` here. Combining a fixed
+       background with backdrop-filter (used by .glass/dialogs) triggers a
+       real Chrome/Edge rendering bug where blurred elements freeze into a
+       corrupted/blurry block, especially when a modal opens. */
+  }
+
+  /* Same ambient glow, usable on any full-bleed wrapper (e.g. AuthLayout),
+     not just <body> — only lit up in dark mode. */
+  .dark .auth-glow {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, hsl(199 95% 30% / 0.25), transparent),
+      radial-gradient(ellipse 60% 50% at 100% 0%, hsl(271 91% 35% / 0.2), transparent),
+      radial-gradient(ellipse 60% 40% at 50% 100%, hsl(199 95% 25% / 0.12), transparent);
+  }
+}
+
+@layer components {
+  .gradient-primary {
+    background-image: linear-gradient(135deg, hsl(199 95% 58%), hsl(271 91% 65%));
+  }
+
+  .gradient-text {
+    background-image: linear-gradient(135deg, hsl(199 95% 58%), hsl(271 91% 65%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass {
+    background-color: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--border) / 0.7);
+  }
+
+  .dark .glass {
+    background-color: hsl(var(--card) / 0.55);
+    box-shadow:
+      0 1px 0 0 hsl(210 40% 98% / 0.04) inset,
+      0 8px 30px -12px hsl(224 71% 2% / 0.8);
+  }
+
+  /* ---------- 3D depth system ---------- */
+
+  .perspective-container {
+    perspective: 1400px;
+  }
+
+  /* Layered, elevated card with real 3D tilt on hover */
+  /* `.glass` uses backdrop-filter, and this element tilts it in 3D on
+     hover/tap. Toggling a transform on/off on a backdrop-filter element
+     makes Chromium/Edge/mobile Safari repeatedly promote/demote its own
+     compositing layer, and that layer swap is what corrupts the blur into
+     a permanently "stuck" smeared block — exactly the freeze users saw
+     after opening or tapping a card. Fix: keep the element permanently on
+     its own GPU layer (translateZ(0) + persistent will-change) so there's
+     nothing to promote/demote, and only offer the tilt to devices with a
+     real hover-capable pointer — touch taps set :hover too, and with no
+     "un-hover" gesture on a phone the tilt (and the corrupted blur) would
+     otherwise get stuck on until the user taps elsewhere. */
+  .card-3d {
+    transform-style: preserve-3d;
+    transform: translateZ(0);
+    will-change: transform;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    box-shadow:
+      0 1px 0 0 hsl(210 40% 98% / 0.03) inset,
+      0 10px 20px -8px hsl(224 71% 2% / 0.55),
+      0 25px 45px -20px hsl(224 71% 2% / 0.55);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-3d:hover {
+      transform: translateY(-6px) rotateX(4deg) rotateY(-4deg) scale(1.015) translateZ(0);
+      box-shadow:
+        0 1px 0 0 hsl(210 40% 98% / 0.06) inset,
+        0 20px 35px -12px hsl(224 71% 2% / 0.7),
+        0 40px 70px -25px hsl(var(--glow-primary, 199 95% 58%) / 0.35);
+    }
+  }
+
+  /* Soft glow ring, used on active/important elements */
+  .glow-primary {
+    box-shadow: 0 0 0 1px hsl(var(--glow-primary, 199 95% 58%) / 0.4),
+      0 0 24px hsl(var(--glow-primary, 199 95% 58%) / 0.35);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 0 1px hsl(var(--glow-accent, 271 91% 65%) / 0.4),
+      0 0 24px hsl(var(--glow-accent, 271 91% 65%) / 0.35);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 18px hsl(var(--glow-primary, 199 95% 58%) / 0.55);
+  }
+
+  /* Raised icon badge with beveled 3D look */
+  .badge-3d {
+    transform-style: preserve-3d;
+    box-shadow:
+      0 1px 0 hsl(210 40% 98% / 0.35) inset,
+      0 -2px 4px hsl(224 71% 2% / 0.3) inset,
+      0 8px 16px -6px hsl(224 71% 2% / 0.6);
+  }
+
+  /* Floating animation for hero/3D scene wrappers */
+  @keyframes float-3d {
+    0%, 100% { transform: translateY(0) rotateX(0deg); }
+    50% { transform: translateY(-10px) rotateX(2deg); }
+  }
+
+  .float-3d {
+    animation: float-3d 6s ease-in-out infinite;
+  }
+}

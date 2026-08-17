@@ -1,0 +1,45 @@
+{
+  "name": "TripHistory",
+  "type": "object",
+  "properties": {
+    "source": {
+      "type": "string"
+    },
+    "destination": {
+      "type": "string"
+    },
+    "distance_km": {
+      "type": "number"
+    },
+    "duration_min": {
+      "type": "number"
+    },
+    "fuel_liters": {
+      "type": "number"
+    },
+    "safety_score": {
+      "type": "number"
+    },
+    "route_type": {
+      "type": "string",
+      "enum": [
+        "shortest",
+        "fastest",
+        "safest"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "cancelled",
+        "in_progress"
+      ],
+      "default": "completed"
+    }
+  },
+  "required": [
+    "source",
+    "destination"
+  ]
+}

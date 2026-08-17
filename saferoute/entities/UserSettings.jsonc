@@ -1,0 +1,48 @@
+{
+  "name": "UserSettings",
+  "type": "object",
+  "properties": {
+    "dark_mode": {
+      "type": "boolean",
+      "default": true
+    },
+    "voice_commands_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "auto_sos_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "siren_volume": {
+      "type": "number",
+      "default": 80
+    },
+    "notification_traffic": {
+      "type": "boolean",
+      "default": true
+    },
+    "notification_weather": {
+      "type": "boolean",
+      "default": true
+    },
+    "notification_emergency": {
+      "type": "boolean",
+      "default": true
+    },
+    "default_route_type": {
+      "type": "string",
+      "enum": [
+        "shortest",
+        "fastest",
+        "safest"
+      ],
+      "default": "fastest"
+    },
+    "fuel_efficiency": {
+      "type": "number",
+      "default": 12
+    }
+  },
+  "required": []
+}
